@@ -4,7 +4,7 @@
     "solus-city-server": {
       "root": "solus-city-server",
       "framework": "fastify",
-      "entrypoint": "dist/index.js",
+      "entrypoint": "src/index.ts",
       "buildCommand": "npm run build"
     },
     "solus-city-web": {
