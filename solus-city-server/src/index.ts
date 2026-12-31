@@ -1,6 +1,6 @@
 ﻿import "dotenv/config";
 import Fastify from "fastify";
-import type { FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { PrismaClient } from "@prisma/client";
 
 import authRoutes from "./routes/auth";
@@ -146,36 +146,41 @@ fastify.addHook("onRequest", async (request, reply) => {
   rateBuckets.set(key, current);
 });
 
-fastify.get("/health", async () => ({ status: "ok" }));
-fastify.get("/", async () => ({ service: "Solus City API", status: "ok" }));
-fastify.get("/null", async (_request, reply) => reply.status(204).send());
-fastify.get("/favicon.ico", async (_request, reply) => reply.status(204).send());
-
 const pluginOpts = { prisma };
-fastify.register(authRoutes, pluginOpts);
-fastify.register(meRoutes, pluginOpts);
-fastify.register(shopRoutes, pluginOpts);
-fastify.register(targetsRoutes, pluginOpts);
-fastify.register(battleRoutes, pluginOpts);
-fastify.register(leaderboardRoutes, pluginOpts);
-fastify.register(gymRoutes, pluginOpts);
-fastify.register(crimeRoutes, pluginOpts);
-fastify.register(eventsRoutes, pluginOpts);
-fastify.register(attackLogsRoutes, pluginOpts);
-fastify.register(syndicateRoutes, pluginOpts);
-fastify.register(syndicateWarsRoutes, pluginOpts);
-fastify.register(bagsRoutes, pluginOpts);
-fastify.register(hospitalRoutes, pluginOpts);
-fastify.register(slsRoutes, pluginOpts);
-fastify.register(vaultRoutes, pluginOpts);
-fastify.register(blackMarketRoutes, pluginOpts);
-fastify.register(missionsRoutes, pluginOpts);
-fastify.register(perksRoutes, pluginOpts);
-fastify.register(inventoryRoutes, pluginOpts);
-fastify.register(seasonsRoutes, pluginOpts);
-fastify.register(prestigeRoutes, pluginOpts);
-fastify.register(championshipsRoutes, pluginOpts);
-fastify.register(territoriesRoutes, pluginOpts);
+const registerApiRoutes = async (api: FastifyInstance) => {
+  api.get("/health", async () => ({ status: "ok" }));
+  api.get("/", async () => ({ service: "Solus City API", status: "ok" }));
+  api.get("/null", async (_request, reply) => reply.status(204).send());
+  api.get("/favicon.ico", async (_request, reply) => reply.status(204).send());
+
+  api.register(authRoutes, pluginOpts);
+  api.register(meRoutes, pluginOpts);
+  api.register(shopRoutes, pluginOpts);
+  api.register(targetsRoutes, pluginOpts);
+  api.register(battleRoutes, pluginOpts);
+  api.register(leaderboardRoutes, pluginOpts);
+  api.register(gymRoutes, pluginOpts);
+  api.register(crimeRoutes, pluginOpts);
+  api.register(eventsRoutes, pluginOpts);
+  api.register(attackLogsRoutes, pluginOpts);
+  api.register(syndicateRoutes, pluginOpts);
+  api.register(syndicateWarsRoutes, pluginOpts);
+  api.register(bagsRoutes, pluginOpts);
+  api.register(hospitalRoutes, pluginOpts);
+  api.register(slsRoutes, pluginOpts);
+  api.register(vaultRoutes, pluginOpts);
+  api.register(blackMarketRoutes, pluginOpts);
+  api.register(missionsRoutes, pluginOpts);
+  api.register(perksRoutes, pluginOpts);
+  api.register(inventoryRoutes, pluginOpts);
+  api.register(seasonsRoutes, pluginOpts);
+  api.register(prestigeRoutes, pluginOpts);
+  api.register(championshipsRoutes, pluginOpts);
+  api.register(territoriesRoutes, pluginOpts);
+};
+
+fastify.register(registerApiRoutes, pluginOpts);
+fastify.register(registerApiRoutes, { ...pluginOpts, prefix: "/api" });
 
 fastify.setErrorHandler((error, _request, reply) => {
   fastify.log.error(error);

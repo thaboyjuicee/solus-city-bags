@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "solus-city-server": {
+      "root": "solus-city-server",
+      "framework": "fastify",
+      "entrypoint": "dist/index.js",
+      "buildCommand": "npm run build"
+    },
+    "solus-city-web": {
+      "root": "solus-city-web",
+      "framework": "nextjs",
+      "buildCommand": "npm run build"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "solus-city-server"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "solus-city-web"
+      }
+    }
+  ]
+}
